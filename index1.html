@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>University Library Fine Calculator</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root{
+            --bg:#f4f7fb; /* soft academic background */
+            --card:#ffffff;
+            --slate:#6b7280; /* slate grey */
+            --blue:#0f4c81; /* academic blue */
+            --muted:#9aa3b2;
+            --radius:14px;
+            --glass: rgba(255,255,255,0.6);
+        }
+        *{box-sizing:border-box}
+        body{font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,'Helvetica Neue',Arial; margin:0; background:linear-gradient(180deg,var(--bg),#eef4fb); color:var(--slate); -webkit-font-smoothing:antialiased;}
+        .wrap{min-height:100vh; display:flex; align-items:center; justify-content:center; padding:48px 20px;}
+        .layout{display:grid; grid-template-columns: 420px 320px; gap:28px; align-items:start;}
+        @media (max-width:860px){.layout{grid-template-columns:1fr;}}
+
+        /* Left: form card */
+        .card{background:var(--card); border-radius:var(--radius); padding:28px; box-shadow:0 8px 30px rgba(16,24,40,0.08); width:100%;}
+        .brand{display:flex; gap:12px; align-items:center; margin-bottom:6px}
+        .logo{width:48px; height:48px; border-radius:10px; background:linear-gradient(135deg,var(--blue),#2a6db0); display:flex; align-items:center; justify-content:center; color:white; font-weight:700;}
+        h1{font-size:20px; margin:0 0 6px 0; color:#0b2540}
+        p.lead{margin:0;color:var(--muted); font-size:13px}
+
+        form {margin-top:18px; display:flex; flex-direction:column; gap:14px}
+        label{font-size:13px; color:var(--muted)}
+        input[type=text], input[type=number]{width:100%; padding:12px 14px; border-radius:10px; border:1px solid #e6e9ee; font-size:14px; color:var(--slate); background:linear-gradient(180deg, #fff, #fbfdff)}
+        input::placeholder{color:#c1c6ce}
+        .row{display:flex; gap:12px}
+        .btn{display:inline-flex; align-items:center; justify-content:center; gap:10px; padding:12px 16px; border-radius:10px; border:none; background:var(--blue); color:white; font-weight:600; cursor:pointer; box-shadow:0 6px 18px rgba(15,76,129,0.18);}
+        .btn:active{transform:translateY(1px)}
+        .muted{font-size:13px; color:var(--muted)}
+
+        /* Right: receipt / sample */
+        .receipt-card{background:linear-gradient(180deg, rgba(255,255,255,0.9), var(--card)); border-radius:12px; padding:18px; border:1px solid #eef3f9; box-shadow:0 8px 30px rgba(11,20,40,0.04);}
+        .rc-head{display:flex; justify-content:space-between; align-items:center; margin-bottom:8px}
+        .tag{font-size:12px; color:var(--muted);}
+        .receipt{margin-top:6px; background:linear-gradient(180deg,#fbfdff,#f7fbff); padding:12px; border-radius:10px; border-left:4px solid var(--blue)}
+        .line{display:flex; justify-content:space-between; padding:6px 0; border-bottom:1px dashed #edf2f7}
+        .line:last-child{border-bottom:0}
+        .total{display:flex; justify-content:space-between; padding-top:10px; font-weight:700; font-size:16px; color:#07203a}
+        .note{font-size:12px; color:var(--muted); margin-top:8px}
+
+        /* small helper */
+        .hint{font-size:12px; color:#2b6cb0}
+    </style>
+</head>
+<body>
+<div class="wrap">
+    <div class="layout">
+        <section class="card" aria-labelledby="title">
+            <div class="brand">
+                <div class="logo">UL</div>
+                <div>
+                    <h1 id="title">University Library Fine Calculator</h1>
+                    <p class="lead">Minimal, accessible UX for fast fine calculations</p>
+                </div>
+            </div>
+
+            <form id="fineForm" onsubmit="calculateFine(event);">
+                <div>
+                    <label for="studentName">Student Name</label>
+                    <input id="studentName" type="text" placeholder="Student name" required>
+                </div>
+
+                <div>
+                    <label for="usn">USN (University Seat Number)</label>
+                    <input id="usn" type="text" placeholder="USN (e.g., 1SV24AD038)" required>
+                </div>
+
+                <div>
+                    <label for="days">Days Delayed</label>
+                    <input id="days" type="number" min="0" placeholder="Number of days late" required>
+                </div>
+
+                <div>
+                    <label for="rateInput">Fine per day (₹)</label>
+                    <input id="rateInput" type="number" min="0" step="0.5" placeholder="Fine per day (₹)" required>
+                </div>
+
+                <div style="display:flex; gap:12px; align-items:center; margin-top:6px">
+                    <button class="btn" type="submit" id="calcBtn">Calculate Fine</button>
+                    <div class="hint">Fine: ₹<span id="rate">10</span>/day</div>
+                </div>
+            </form>
+
+            <p class="muted" style="margin-top:14px">Design: minimalist card layout · Palette: white, slate grey, academic blue</p>
+        </section>
+
+        <aside class="receipt-card" aria-label="Receipt sample">
+            <div class="rc-head">
+                <div>
+                    <div class="tag">Sample Receipt</div>
+                    <div style="font-weight:600; font-size:15px; margin-top:4px">Library Fine Receipt</div>
+                </div>
+                <div class="tag" id="rcDate">—</div>
+            </div>
+
+            <div class="receipt" id="receipt">
+                <div class="line"><div class="muted">Student</div><div id="r-name">—</div></div>
+                <div class="line"><div class="muted">USN</div><div id="r-usn">—</div></div>
+                <div class="line"><div class="muted">Days Delayed</div><div id="r-days">—</div></div>
+                <div class="line"><div class="muted">Rate / day</div><div id="r-rate">—</div></div>
+                <div class="total"><div>Total Fine</div><div id="r-total">—</div></div>
+            </div>
+
+            <div class="note">This is a sample receipt. Enter details and press <strong>Calculate Fine</strong> to update.</div>
+        </aside>
+    </div>
+</div>
+
+<script>
+    // Simple client-side calculator for mockup/demo purposes
+    const RATE_PER_DAY = 10; // default ₹ per day
+
+    function formatDate(d){
+        return new Intl.DateTimeFormat('en-GB',{day:'2-digit',month:'short',year:'numeric'}).format(d);
+    }
+
+    async function calculateFine(event){
+        // prevent form submission/navigation immediately
+        if(event && typeof event.preventDefault === 'function') event.preventDefault();
+
+        const name = document.getElementById('studentName').value.trim();
+        const usn = document.getElementById('usn').value.trim();
+        const daysVal = document.getElementById('days').value;
+        const rateVal = document.getElementById('rateInput').value;
+
+        const days = daysVal === '' ? NaN : Number(daysVal);
+        const rateInput = rateVal === '' ? NaN : Number(rateVal);
+
+        if(!name || !usn || !Number.isFinite(days) || days < 0 || !Number.isFinite(rateInput) || rateInput < 0){
+            alert('Please fill all fields with valid numbers (days and rate).');
+            return false;
+        }
+
+        // Immediate client-side update (optimistic)
+        const clientTotal = Number(days * rateInput);
+        document.getElementById('r-name').innerText = name || '—';
+        document.getElementById('r-usn').innerText = usn || '—';
+        document.getElementById('r-days').innerText = days;
+        document.getElementById('r-rate').innerText = `₹${Number(rateInput).toFixed(2)}`;
+        document.getElementById('r-total').innerText = `₹${clientTotal.toFixed(2)}`;
+        document.getElementById('rcDate').innerText = formatDate(new Date());
+
+        // subtle focus on receipt for UX
+        document.getElementById('receipt').style.transition = 'transform 220ms ease';
+        document.getElementById('receipt').style.transform = 'translateY(-4px)';
+        setTimeout(()=>{document.getElementById('receipt').style.transform='translateY(0)';},240);
+
+        // Call backend API — only overwrite optimistic result if server returns valid numeric fine
+        try{
+            const res = await fetch('/api/calculate', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ name, usn, days, rate: rateInput })
+            });
+            if(!res.ok) throw new Error('Server error');
+            const data = await res.json();
+
+            // validate server response: fine must be a finite number
+            const serverFine = Number(data.fine);
+            if(Number.isFinite(serverFine)){
+                document.getElementById('r-name').innerText = data.name || name || '—';
+                document.getElementById('r-usn').innerText = data.usn || usn || '—';
+                document.getElementById('r-days').innerText = Number(data.days ?? days);
+                document.getElementById('r-rate').innerText = `₹${Number(data.rate ?? rateInput).toFixed(2)}`;
+                document.getElementById('r-total').innerText = `₹${serverFine.toFixed(2)}`;
+                document.getElementById('rcDate').innerText = formatDate(new Date());
+            } else {
+                // invalid server response — keep optimistic values
+                console.warn('Invalid fine from server, keeping client result', data);
+            }
+        }catch(err){
+            console.warn('Server call failed, keeping client result', err);
+        }
+
+        return false; // prevent form submit
+    }
+
+    // initialize sample receipt on load and sync rate display
+    document.addEventListener('DOMContentLoaded', ()=>{
+        document.getElementById('rcDate').innerText = formatDate(new Date());
+        const rateEl = document.getElementById('rate');
+        const rateInputEl = document.getElementById('rateInput');
+        // start with neutral display until user enters values
+        if(rateEl) rateEl.innerText = '—';
+        if(rateInputEl){
+            rateInputEl.addEventListener('input', ()=>{ rateEl.innerText = rateInputEl.value || '—'; });
+        }
+    });
+</script>
+</body>
+</html>
+
